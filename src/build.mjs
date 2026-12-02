@@ -140,6 +140,7 @@ function mapFigure(t) {
     ? "<b>Brow mapping.</b> Onni sets the start, arch and tail from your own features before any pigment goes on."
     : "<b>眉形测量。</b>下针前，Onni 会根据你自己的五官定出眉头、眉峰和眉尾。";
   return `<figure class="map-figure">
+    <div class="map-layer" data-par="-0.04">
     ${img(6, "(max-width: 860px) 92vw, 46vw", t.lang === "en" ? "Client after a brow session, eyes open, brows mapped" : "做完眉的客人正面照", { eager: true })}
     <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <path class="guide g1" d="M290 400 L292 215 M346 400 L344 215"/>
@@ -152,6 +153,7 @@ function mapFigure(t) {
       <text class="tag" x="404" y="204" text-anchor="middle">${tags[1]}</text>
       <text class="tag" x="468" y="214" text-anchor="middle">${tags[2]}</text>
     </svg>
+    </div>
     <figcaption>${cap}</figcaption>
   </figure>`;
 }
@@ -223,7 +225,9 @@ ${body}
 // ---------------------------------------------------------------- pages
 function home(t) {
   const en = t.lang === "en";
-  const strip = WORK.slice(0, 8).map((id, i) => `<figure>${img(id, "(max-width: 860px) 62vw, 24vw", t.workAlt(i + 1))}<figcaption>${t.work}</figcaption></figure>`).join("");
+  const speeds = [0.14, -0.16, 0.1, -0.12];
+  const drift = speeds.map((sp, c) => `<div class="drift-col" data-par="${sp}">${WORK.slice(0, 12).filter((_, i) => i % 4 === c)
+    .map((id) => `<figure>${img(id, "(max-width: 860px) 50vw, 25vw", t.workAlt(WORK.indexOf(id) + 1))}</figure>`).join("")}</div>`).join("");
   const steps = en ? [
     ["Consult and map", "We talk through your routine and the look you want. Onni draws the shape on your face and adjusts it with you before starting."],
     ["Numb", "Topical numbing cream goes on first. Most clients feel light pressure, not pain."],
@@ -239,7 +243,7 @@ function home(t) {
   ];
   const body = `
 <section class="hero"><div class="wrap hero-grid">
-  <div>
+  <div class="hero-copy" data-par="0.05">
     <h1>${en ? "Brows mapped to your face, healed to look like your own." : "按你的脸型设计，愈合后像天生的眉。"}</h1>
     <p class="lede">${en
       ? "Hello Onni is a one-artist studio for semi-permanent brows, eyeliner, lip blush and hairline. Onni designs every pair by hand before a single stroke."
@@ -256,14 +260,14 @@ function home(t) {
   ${mapFigure(t)}
 </div></section>
 
-<section aria-labelledby="work-h" style="padding-top:0"><div class="wrap">
+<section class="work" aria-labelledby="work-h"><div class="wrap">
   <div class="sec-head">
     <div><h2 id="work-h">${en ? "Recent work" : "近期作品"}</h2>
-    <p>${en ? "Fresh results, photographed on the studio bed." : "刚做完的效果，在工作室床上拍摄。"}</p></div>
+    <p>${en ? "Machine Hairstroke results, photographed on the studio bed right after each session." : "高级野生眉作品，做完当下在工作室床上拍摄。"}</p></div>
     <a href="${t.base}portfolio/">${en ? "See all work" : "查看全部作品"}</a>
-  </div>
-  <div class="strip" tabindex="0" aria-label="${en ? "Recent work, scroll sideways" : "近期作品，可左右滑动"}">${strip}</div>
-</div></section>
+  </div></div>
+  <div class="drift">${drift}</div>
+</section>
 
 <section class="blush" id="prices" aria-labelledby="prices-h"><div class="wrap">
   <div class="sec-head"><div><h2 id="prices-h">${en ? "Treatments and prices" : "项目与价格"}</h2>
