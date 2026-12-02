@@ -139,8 +139,8 @@ function mapFigure(t) {
   const cap = t.lang === "en"
     ? "<b>Brow mapping.</b> Onni sets the start, arch and tail from your own features before any pigment goes on."
     : "<b>眉形测量。</b>下针前，Onni 会根据你自己的五官定出眉头、眉峰和眉尾。";
-  return `<figure class="map-figure">
-    <div class="map-layer" data-par="-0.04">
+  return `<figure class="scene-photo">
+    <div class="map-layer">
     ${img(6, "(max-width: 860px) 92vw, 46vw", t.lang === "en" ? "Client after a brow session, eyes open, brows mapped" : "做完眉的客人正面照", { eager: true })}
     <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <path class="guide g1" d="M290 400 L292 215 M346 400 L344 215"/>
@@ -154,7 +154,7 @@ function mapFigure(t) {
       <text class="tag" x="468" y="214" text-anchor="middle">${tags[2]}</text>
     </svg>
     </div>
-    <figcaption>${cap}</figcaption>
+    <figcaption class="scene-cap">${cap}</figcaption>
   </figure>`;
 }
 
@@ -217,6 +217,7 @@ ${body}
   </div>
 </footer>
 <a class="btn float-wa" href="${wa(t.waBook)}" target="_blank" rel="noopener">${WA_ICON}${t.bookShort}</a>
+<script src="/vendor/lenis.min.js" defer></script>
 <script src="/site.js" defer></script>
 </body>
 </html>`;
@@ -225,9 +226,7 @@ ${body}
 // ---------------------------------------------------------------- pages
 function home(t) {
   const en = t.lang === "en";
-  const speeds = [0.14, -0.16, 0.1, -0.12];
-  const drift = speeds.map((sp, c) => `<div class="drift-col" data-par="${sp}">${WORK.slice(0, 12).filter((_, i) => i % 4 === c)
-    .map((id) => `<figure>${img(id, "(max-width: 860px) 50vw, 25vw", t.workAlt(WORK.indexOf(id) + 1))}</figure>`).join("")}</div>`).join("");
+  const reel = WORK.slice(0, 10).map((id, i) => `<figure>${img(id, "(max-width: 860px) 70vw, 34vw", t.workAlt(i + 1))}</figure>`).join("");
   const steps = en ? [
     ["Consult and map", "We talk through your routine and the look you want. Onni draws the shape on your face and adjusts it with you before starting."],
     ["Numb", "Topical numbing cream goes on first. Most clients feel light pressure, not pain."],
@@ -242,8 +241,9 @@ function home(t) {
     ["补色", "效果维持 1–3 年，每 12–18 个月补色一次，颜色保持清爽。"],
   ];
   const body = `
-<section class="hero"><div class="wrap hero-grid">
-  <div class="hero-copy" data-par="0.05">
+<section class="scene" data-scene><div class="scene-pin">
+  <div class="wrap scene-grid">
+  <div class="scene-copy">
     <h1>${en ? "Brows mapped to your face, healed to look like your own." : "按你的脸型设计，愈合后像天生的眉。"}</h1>
     <p class="lede">${en
       ? "Hello Onni is a one-artist studio for semi-permanent brows, eyeliner, lip blush and hairline. Onni designs every pair by hand before a single stroke."
@@ -257,17 +257,22 @@ function home(t) {
             : ["一次只接待一位客人，从头到尾由 Onni 亲自操作", "每次都用麻膏和一次性针头", "做眉 RM 680 起，已含税"]).map((f) => `<li>${f}</li>`).join("")}
     </ul>
   </div>
+  <div class="scene-slot" aria-hidden="true"></div>
+  </div>
   ${mapFigure(t)}
+  <div class="scene-mark" aria-hidden="true">HELLO ONNI</div>
+  <div class="scene-hint" aria-hidden="true">${en ? "Scroll" : "向下滑动"}<span></span></div>
 </div></section>
 
-<section class="work" aria-labelledby="work-h"><div class="wrap">
-  <div class="sec-head">
+<section class="film" aria-labelledby="work-h" data-film><div class="film-pin">
+  <div class="film-type" aria-hidden="true"><span>Machine Hairstroke</span> <span>高级野生眉</span> <span>Machine Hairstroke</span></div>
+  <div class="wrap"><div class="sec-head">
     <div><h2 id="work-h">${en ? "Recent work" : "近期作品"}</h2>
     <p>${en ? "Machine Hairstroke results, photographed on the studio bed right after each session." : "高级野生眉作品，做完当下在工作室床上拍摄。"}</p></div>
     <a href="${t.base}portfolio/">${en ? "See all work" : "查看全部作品"}</a>
   </div></div>
-  <div class="drift">${drift}</div>
-</section>
+  <div class="film-track">${reel}</div>
+</div></section>
 
 <section class="blush" id="prices" aria-labelledby="prices-h"><div class="wrap">
   <div class="sec-head"><div><h2 id="prices-h">${en ? "Treatments and prices" : "项目与价格"}</h2>
@@ -315,7 +320,7 @@ function home(t) {
   ${faq(t)}
 </div></section>
 
-${closing(t)}`;
+${closing(t, 15)}`;
   return page(t, "", {
     title: en ? "Hello Onni Beauty Studio | Eyebrow embroidery & semi-permanent makeup, Malaysia" : "Hello Onni Beauty Studio | 半永久纹眉、美瞳线、渐变唇 · 马来西亚",
     desc: en ? "Machine hairstroke, microblading and ombré brows mapped to your face by Onni. Eyeliner, lip blush and hairline too. Brows from RM 680. Book on WhatsApp."
@@ -324,9 +329,10 @@ ${closing(t)}`;
   });
 }
 
-function closing(t) {
+function closing(t, photo = 0) {
   const en = t.lang === "en";
-  return `<section class="ink closing"><div class="wrap">
+  const bg = photo ? `<div class="closing-bg" data-par="-0.14">${img(photo, "100vw", "")}</div>` : "";
+  return `<section class="ink closing${photo ? " closing-photo" : ""}">${bg}<div class="wrap">
   <h2>${en ? "Tell Onni what you'd like to change about your brows." : "告诉 Onni 你想怎么改变你的眉。"}</h2>
   <p class="muted" style="margin-top:1rem">${en ? "Send a photo of your bare brows on WhatsApp and she'll suggest a treatment and price." : "在 WhatsApp 发一张素颜眉毛照片，她会建议适合的项目和价格。"}</p>
   <div class="btn-row"><a class="btn" style="background:var(--paper);color:var(--ink);border-color:var(--paper)" href="${wa(t.waBook)}" target="_blank" rel="noopener">${WA_ICON}${t.book}</a></div>
@@ -557,6 +563,7 @@ for (const lang of ["en", "zh"]) {
   for (const [slug, fn] of Object.entries(pages)) { write(`${pre}${slug}index.html`, fn(t)); sitemap.push(`${DOMAIN}/${pre}${slug}`); }
 }
 fs.cpSync(path.join(SRC, "img"), path.join(DIST, "img"), { recursive: true });
+fs.cpSync(path.join(SRC, "vendor"), path.join(DIST, "vendor"), { recursive: true });
 for (const f of ["site.css", "site.js", "favicon.svg"]) fs.copyFileSync(path.join(SRC, f), path.join(DIST, f));
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${DOMAIN}/sitemap.xml\n`);
