@@ -9,3 +9,8 @@ Static bilingual (EN + 简体中文) rebuild of helloonnibeautystudio.com (curre
 
 Booking is WhatsApp-only (+60 18-212 1101), pre-filled per treatment.
 URLs change from WordPress (`/zh/services-zh/` → `/zh/services/`): add 301s when going live.
+
+## Deploy
+- `PREVIEW=1 node src/build.mjs` builds a noindex preview (robots blocked) for staging links.
+- `node src/build.mjs` builds the production version for helloonnibeautystudio.com.
+- Preview is published from the `gh-pages` branch (contents of `dist/`).

@@ -180,7 +180,7 @@ function page(t, slug, { title, desc, body, schema = "" }) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url(t.lang, slug)}">
 <meta property="og:image" content="${DOMAIN}/img/w02-1200.jpg">
-<meta name="theme-color" content="#FAFAF8">
+<meta name="theme-color" content="#FAFAF8">${process.env.PREVIEW ? '\n<meta name="robots" content="noindex, nofollow">' : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -567,5 +567,6 @@ fs.cpSync(path.join(SRC, "vendor"), path.join(DIST, "vendor"), { recursive: true
 for (const f of ["site.css", "site.js", "favicon.svg"]) fs.copyFileSync(path.join(SRC, f), path.join(DIST, f));
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${DOMAIN}/sitemap.xml\n`);
+if (process.env.PREVIEW) { write("robots.txt", "User-agent: *\nDisallow: /\n"); write("_headers", "/*\n  X-Robots-Tag: noindex, nofollow\n"); }
 write("404.html", page(T.en, "", { title: "Page not found | Hello Onni Beauty Studio", desc: "", body: `<div class="page-hero"><div class="wrap"><h1>This page has moved.</h1><p class="lede">The site was rebuilt. Head to the <a href="/">home page</a> or <a href="/services/">see prices</a>.</p></div></div>` }));
 console.log(`built ${sitemap.length} pages -> ${DIST}`);
