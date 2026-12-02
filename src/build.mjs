@@ -554,7 +554,12 @@ function faqSchema(t) {
 
 // ---------------------------------------------------------------- write
 fs.rmSync(DIST, { recursive: true, force: true });
-const write = (rel, html) => { const f = path.join(DIST, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
+// BASE=/sub-path serves the site from a sub-folder (e.g. GitHub Pages project sites)
+const BASE = (process.env.BASE || "").replace(/\/$/, "");
+const rebase = (html) => !BASE ? html : html
+  .replace(/(href|src|data-full)="\/(?!\/)/g, `$1="${BASE}/`)
+  .replace(/(srcset="|, )\/img\//g, `$1${BASE}/img/`);
+const write = (rel, html) => { const f = path.join(DIST, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, rel.endsWith(".html") ? rebase(html) : html); };
 const sitemap = [];
 for (const lang of ["en", "zh"]) {
   const t = T[lang];
